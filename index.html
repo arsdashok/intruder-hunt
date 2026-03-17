@@ -350,6 +350,8 @@
     top: 50px; right: 30px;
   }
   .treasure-marker::before { content: '\1F4B0'; display: block; font-size: 36px; margin-bottom: 2px; }
+  .treasure-marker { transition: transform 0.2s, box-shadow 0.2s; }
+  .treasure-marker:hover { transform: scale(1.08); box-shadow: 0 4px 25px rgba(241,196,15,0.8); }
 
   .score-panel {
     position: absolute; z-index: 20; top: 15px; left: 50%;
@@ -517,7 +519,7 @@
   </svg>
 
   <div class="marker start-marker">START</div>
-  <div class="marker treasure-marker">TREASURE!</div>
+  <div class="marker treasure-marker" onclick="clickTreasure()" style="cursor:pointer;">TREASURE!</div>
 
   <!-- Station 1 -->
   <div class="station active" id="station1" style="left: 60px; top: 160px;">
@@ -645,8 +647,8 @@
 <!-- Quicksand overlay -->
 <div class="quicksand-overlay" id="quicksandOverlay">
   <div class="quicksand-card">
-    <h2>You're sinking in QUICKSAND!</h2>
-    <div class="qs-sub">Solve 4 quick problems to escape!</div>
+    <h2>&#9888;&#65039; QUICKSAND! &#9888;&#65039;</h2>
+    <div class="qs-sub">Solve 10 multiplications to escape! (1 mistake allowed)</div>
     <div class="qs-progress" id="qsProgress"></div>
     <div class="qs-problem" id="qsProblem"></div>
     <input type="text" class="qs-input" id="qsInput" maxlength="6"
@@ -813,41 +815,63 @@
     buildScratchPad();
   }
 
-  // ===== QUICKSAND MINI-GAME =====
-  const qsProblems = [
-    // [expression, answer] &#8212; mental subtraction with exchange
-    ['200 &#8722; 67', 133], ['150 &#8722; 86', 64], ['300 &#8722; 145', 155], ['500 &#8722; 278', 222],
-    ['410 &#8722; 185', 225], ['600 &#8722; 347', 253], ['1000 &#8722; 463', 537], ['800 &#8722; 256', 544],
-    ['350 &#8722; 178', 172], ['700 &#8722; 389', 311], ['520 &#8722; 265', 255], ['900 &#8722; 543', 357],
-  ];
+  // ===== QUICKSAND MINI-GAME (Multiplication Tables: 6, 7, 8) =====
+  // Generate all multiplication problems for 6, 7, 8 (× 2..12)
+  const qsAllProblems = [];
+  [6, 7, 8].forEach(n => {
+    for (let m = 2; m <= 12; m++) {
+      qsAllProblems.push([n + ' &#215; ' + m, n * m]);
+    }
+  });
+
   let qsCurrent = [];
   let qsIndex = 0;
+  let qsMistakes = 0;
   let qsStartTime = 0;
   let qsTimerInterval = null;
+  const QS_TOTAL = 10;
+  const QS_MAX_MISTAKES = 1; // allowed 1, on 2nd mistake = restart
 
   function openQuicksand() {
-    // Pick 4 random problems
-    const shuffled = [...qsProblems].sort(() => Math.random() - 0.5);
-    qsCurrent = shuffled.slice(0, 4);
+    startQuicksand();
+  }
+
+  function startQuicksand() {
+    // Pick 10 random problems
+    const shuffled = [...qsAllProblems].sort(() => Math.random() - 0.5);
+    qsCurrent = shuffled.slice(0, QS_TOTAL);
     qsIndex = 0;
+    qsMistakes = 0;
     qsStartTime = Date.now();
 
     // Build progress dots
     const prog = document.getElementById('qsProgress');
     prog.innerHTML = '';
-    for (let i = 0; i < 4; i++) {
+    for (let i = 0; i < QS_TOTAL; i++) {
       const dot = document.createElement('div');
       dot.className = 'qs-dot' + (i === 0 ? ' current' : '');
       dot.id = 'qsDot' + i;
       prog.appendChild(dot);
     }
 
+    // Update subtitle
+    document.querySelector('.qs-sub').innerHTML = 'Solve 10 multiplications to escape! (1 mistake allowed)';
     document.getElementById('qsFeedback').textContent = '';
+
+    // Reset input/button state
+    const input = document.getElementById('qsInput');
+    input.style.display = '';
+    input.value = '';
+    const btn = document.querySelector('.qs-submit');
+    btn.textContent = 'GO!';
+    btn.onclick = checkQuicksand;
+
     showQsQuestion();
     document.getElementById('quicksandOverlay').classList.add('show');
-    document.getElementById('qsInput').focus();
+    input.focus();
 
     // Start timer
+    clearInterval(qsTimerInterval);
     updateQsTimer();
     qsTimerInterval = setInterval(updateQsTimer, 100);
   }
@@ -855,12 +879,12 @@
   function showQsQuestion() {
     document.getElementById('qsProblem').innerHTML = qsCurrent[qsIndex][0] + ' = ?';
     document.getElementById('qsInput').value = '';
-    document.getElementById('qsFeedback').textContent = '';
+    document.getElementById('qsInput').focus();
   }
 
   function updateQsTimer() {
     const elapsed = ((Date.now() - qsStartTime) / 1000).toFixed(1);
-    document.getElementById('qsTimer').textContent = elapsed + 's';
+    document.getElementById('qsTimer').innerHTML = elapsed + 's &nbsp; | &nbsp; Mistakes: ' + qsMistakes + '/' + (QS_MAX_MISTAKES + 1);
   }
 
   function checkQuicksand() {
@@ -869,12 +893,14 @@
     const correct = qsCurrent[qsIndex][1];
     const dot = document.getElementById('qsDot' + qsIndex);
 
+    if (isNaN(userVal)) { input.focus(); return; }
+
     if (userVal === correct) {
       dot.classList.remove('current');
       dot.classList.add('done');
       qsIndex++;
 
-      if (qsIndex >= 4) {
+      if (qsIndex >= QS_TOTAL) {
         // Escaped!
         clearInterval(qsTimerInterval);
         const totalTime = ((Date.now() - qsStartTime) / 1000).toFixed(1);
@@ -885,22 +911,79 @@
         document.querySelector('.qs-submit').textContent = 'Close';
         document.querySelector('.qs-submit').onclick = function() {
           document.getElementById('quicksandOverlay').classList.remove('show');
-          input.style.display = '';
-          this.textContent = 'GO!';
-          this.onclick = checkQuicksand;
         };
       } else {
         const nextDot = document.getElementById('qsDot' + qsIndex);
         nextDot.classList.add('current');
         document.getElementById('qsFeedback').innerHTML = '<span style="color:#27ae60">&#10003; Correct!</span>';
-        setTimeout(showQsQuestion, 600);
+        setTimeout(() => {
+          document.getElementById('qsFeedback').textContent = '';
+          showQsQuestion();
+        }, 600);
       }
     } else {
+      qsMistakes++;
       dot.classList.add('wrong');
-      document.getElementById('qsFeedback').innerHTML = '<span style="color:#e74c3c">&#10007; Try again!</span>';
-      setTimeout(() => dot.classList.remove('wrong'), 500);
-      input.value = '';
-      input.focus();
+      updateQsTimer();
+
+      if (qsMistakes > QS_MAX_MISTAKES) {
+        // 2 mistakes — restart!
+        clearInterval(qsTimerInterval);
+        document.getElementById('qsFeedback').innerHTML =
+          '<span style="color:#e74c3c;font-size:18px;">&#128560; 2 mistakes! Quicksand pulls you back in! Restarting...</span>';
+        input.style.display = 'none';
+        setTimeout(() => {
+          startQuicksand();
+        }, 2000);
+      } else {
+        document.getElementById('qsFeedback').innerHTML = '<span style="color:#e74c3c">&#10007; Wrong! Be careful &#8212; one more mistake and you restart!</span>';
+        setTimeout(() => {
+          dot.classList.remove('wrong');
+          dot.classList.add('done');
+          dot.style.background = '#e74c3c';
+          qsIndex++;
+          if (qsIndex >= QS_TOTAL) {
+            // Edge case: last question wrong but still within mistakes
+            clearInterval(qsTimerInterval);
+            const totalTime = ((Date.now() - qsStartTime) / 1000).toFixed(1);
+            document.getElementById('qsFeedback').innerHTML =
+              '<span style="color:#27ae60">&#127939; You ESCAPED in ' + totalTime + 's! Close call!</span>';
+            document.getElementById('qsProblem').innerHTML = '&#127881; FREE!';
+            input.style.display = 'none';
+            document.querySelector('.qs-submit').textContent = 'Close';
+            document.querySelector('.qs-submit').onclick = function() {
+              document.getElementById('quicksandOverlay').classList.remove('show');
+            };
+          } else {
+            const nextDot = document.getElementById('qsDot' + qsIndex);
+            nextDot.classList.add('current');
+            showQsQuestion();
+          }
+        }, 1000);
+      }
+    }
+  }
+
+  // Treasure click handler
+  function clickTreasure() {
+    if (score === 6) {
+      document.getElementById('victoryOverlay').classList.add('show');
+    } else {
+      const remaining = 6 - score;
+      const marker = document.querySelector('.treasure-marker');
+      marker.style.animation = 'shake 0.5s ease';
+      setTimeout(() => marker.style.animation = '', 600);
+      // Show a floating hint
+      let hint = document.getElementById('treasureHint');
+      if (!hint) {
+        hint = document.createElement('div');
+        hint.id = 'treasureHint';
+        hint.style.cssText = 'position:absolute;z-index:25;top:120px;right:20px;background:rgba(0,0,0,0.75);color:#ffd700;font-family:Fredoka One,cursive;font-size:16px;padding:10px 18px;border-radius:10px;border:2px solid #f39c12;transition:opacity 0.5s;';
+        document.getElementById('gameBoard').appendChild(hint);
+      }
+      hint.innerHTML = '&#128274; Find ' + remaining + ' more intruder' + (remaining > 1 ? 's' : '') + ' first!';
+      hint.style.opacity = '1';
+      setTimeout(() => hint.style.opacity = '0', 2000);
     }
   }
 
