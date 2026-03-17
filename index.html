@@ -261,7 +261,7 @@
     position: absolute; width: 4px;
     background: linear-gradient(180deg, #2d5a1e, #4a8a2a); border-radius: 2px;
   }
-  .vine::after { content: 'ð'; position: absolute; bottom: -5px; left: -8px; font-size: 20px; }
+  .vine::after { content: '\1F343'; position: absolute; bottom: -5px; left: -8px; font-size: 20px; }
   .vine:nth-child(1) { left: 5%; top: 0; height: 80px; transform: rotate(5deg); }
   .vine:nth-child(2) { left: 15%; top: 0; height: 110px; transform: rotate(-3deg); }
   .vine:nth-child(3) { right: 8%; top: 0; height: 95px; transform: rotate(4deg); }
@@ -343,13 +343,13 @@
     border: 3px solid #922b21; box-shadow: 0 4px 12px rgba(0,0,0,0.4);
     top: 100px; left: 30px;
   }
-  .start-marker::before { content: 'ð¥'; display: block; font-size: 30px; margin-bottom: 2px; }
+  .start-marker::before { content: '\1F525'; display: block; font-size: 30px; margin-bottom: 2px; }
   .treasure-marker {
     background: linear-gradient(135deg, #f39c12, #f1c40f); color: #5a3000;
     border: 3px solid #d4880f; box-shadow: 0 4px 15px rgba(241,196,15,0.5);
     top: 50px; right: 30px;
   }
-  .treasure-marker::before { content: 'ð°'; display: block; font-size: 36px; margin-bottom: 2px; }
+  .treasure-marker::before { content: '\1F4B0'; display: block; font-size: 36px; margin-bottom: 2px; }
 
   .score-panel {
     position: absolute; z-index: 20; top: 15px; left: 50%;
@@ -469,12 +469,12 @@
 <body>
 
 <!-- Scratch Pad Toggle Button -->
-<button class="scratch-toggle" id="scratchBtn" onclick="toggleScratch()">ð Scratch Pad</button>
+<button class="scratch-toggle" id="scratchBtn" onclick="toggleScratch()">&#128221; Scratch Pad</button>
 
 <!-- Scratch Pad Panel -->
 <div class="scratch-panel" id="scratchPanel">
   <div class="scratch-header">
-    <span>ð Working Out Area</span>
+    <span>&#128221; Working Out Area</span>
     <button class="scratch-close" onclick="toggleScratch()">&times;</button>
   </div>
   <div class="scratch-body" id="scratchBody">
@@ -487,22 +487,22 @@
     <div class="vine"></div><div class="vine"></div><div class="vine"></div><div class="vine"></div>
   </div>
 
-  <div class="tree-emoji" style="left:2%;top:35%">ð´</div>
-  <div class="tree-emoji" style="left:8%;top:55%">ð¿</div>
-  <div class="tree-emoji" style="right:3%;top:25%">ð´</div>
-  <div class="tree-emoji" style="right:10%;top:60%">ð¿</div>
-  <div class="tree-emoji" style="left:45%;top:8%">ð</div>
-  <div class="tree-emoji" style="left:50%;top:85%;font-size:30px">ð</div>
-  <div class="tree-emoji" style="left:88%;top:85%;font-size:30px">ð</div>
-  <div class="waterfall" style="left:32%;top:40%">ð§</div>
-  <div class="waterfall" style="right:25%;top:50%">ð§</div>
+  <div class="tree-emoji" style="left:2%;top:35%">&#127796;</div>
+  <div class="tree-emoji" style="left:8%;top:55%">&#127807;</div>
+  <div class="tree-emoji" style="right:3%;top:25%">&#127796;</div>
+  <div class="tree-emoji" style="right:10%;top:60%">&#127807;</div>
+  <div class="tree-emoji" style="left:45%;top:8%">&#128009;</div>
+  <div class="tree-emoji" style="left:50%;top:85%;font-size:30px">&#128128;</div>
+  <div class="tree-emoji" style="left:88%;top:85%;font-size:30px">&#128010;</div>
+  <div class="waterfall" style="left:32%;top:40%">&#128167;</div>
+  <div class="waterfall" style="right:25%;top:50%">&#128167;</div>
 
   <div class="danger-sign" style="left:42%;top:88%" onclick="openQuicksand()">QUICKSAND!</div>
   <div class="danger-sign" style="left:5%;top:74%">ALMOST THERE!</div>
 
   <div class="title-banner">
     <h1>The Intruder Hunt!</h1>
-    <div class="title-sub">Subtraction with Exchange â Spot the wrong answer!</div>
+    <div class="title-sub">Subtraction with Exchange &#8212; Spot the wrong answer!</div>
   </div>
 
   <div class="score-panel">
@@ -631,11 +631,11 @@
 <!-- Victory overlay -->
 <div class="victory-overlay" id="victoryOverlay">
   <div class="victory-card">
-    <span class="trophy">ð</span>
+    <span class="trophy">&#127942;</span>
     <h2>TREASURE FOUND!</h2>
     <p>You spotted all 6 intruders! Amazing work, explorer!</p>
     <p style="margin-top:14px; font-size:17px; color:#7c3aed; background:#f3f0ff; padding:12px 18px; border-radius:10px; border:2px solid #c4b5fd;">
-      ð¨ <b>Bonus reward:</b> Now let's generate a picture together!<br>
+      &#127912; <b>Bonus reward:</b> Now let's generate a picture together!<br>
       <span style="font-size:14px;">Tell your teacher what treasure scene you'd like to draw with AI!</span>
     </p>
     <button class="reset-btn" onclick="resetGame()">Play Again</button>
@@ -764,7 +764,7 @@
       document.getElementById(`badge${station}`).textContent = 'Solved!';
       document.getElementById(`badge${station}`).classList.add('done');
     } else {
-      fb.innerHTML = '<span style="color:#e74c3c">Not quite â check the red digits and try again!</span>';
+      fb.innerHTML = '<span style="color:#e74c3c">Not quite &#8212; check the red digits and try again!</span>';
     }
   }
 
@@ -815,10 +815,10 @@
 
   // ===== QUICKSAND MINI-GAME =====
   const qsProblems = [
-    // [expression, answer] â mental subtraction with exchange
-    ['200 â 67', 133], ['150 â 86', 64], ['300 â 145', 155], ['500 â 278', 222],
-    ['410 â 185', 225], ['600 â 347', 253], ['1000 â 463', 537], ['800 â 256', 544],
-    ['350 â 178', 172], ['700 â 389', 311], ['520 â 265', 255], ['900 â 543', 357],
+    // [expression, answer] &#8212; mental subtraction with exchange
+    ['200 &#8722; 67', 133], ['150 &#8722; 86', 64], ['300 &#8722; 145', 155], ['500 &#8722; 278', 222],
+    ['410 &#8722; 185', 225], ['600 &#8722; 347', 253], ['1000 &#8722; 463', 537], ['800 &#8722; 256', 544],
+    ['350 &#8722; 178', 172], ['700 &#8722; 389', 311], ['520 &#8722; 265', 255], ['900 &#8722; 543', 357],
   ];
   let qsCurrent = [];
   let qsIndex = 0;
@@ -853,7 +853,7 @@
   }
 
   function showQsQuestion() {
-    document.getElementById('qsProblem').textContent = qsCurrent[qsIndex][0] + ' = ?';
+    document.getElementById('qsProblem').innerHTML = qsCurrent[qsIndex][0] + ' = ?';
     document.getElementById('qsInput').value = '';
     document.getElementById('qsFeedback').textContent = '';
   }
@@ -879,8 +879,8 @@
         clearInterval(qsTimerInterval);
         const totalTime = ((Date.now() - qsStartTime) / 1000).toFixed(1);
         document.getElementById('qsFeedback').innerHTML =
-          '<span style="color:#27ae60">ð You ESCAPED in ' + totalTime + 's! Well done!</span>';
-        document.getElementById('qsProblem').textContent = 'ð FREE!';
+          '<span style="color:#27ae60">&#127939; You ESCAPED in ' + totalTime + 's! Well done!</span>';
+        document.getElementById('qsProblem').innerHTML = '&#127881; FREE!';
         input.style.display = 'none';
         document.querySelector('.qs-submit').textContent = 'Close';
         document.querySelector('.qs-submit').onclick = function() {
@@ -892,12 +892,12 @@
       } else {
         const nextDot = document.getElementById('qsDot' + qsIndex);
         nextDot.classList.add('current');
-        document.getElementById('qsFeedback').innerHTML = '<span style="color:#27ae60">â Correct!</span>';
+        document.getElementById('qsFeedback').innerHTML = '<span style="color:#27ae60">&#10003; Correct!</span>';
         setTimeout(showQsQuestion, 600);
       }
     } else {
       dot.classList.add('wrong');
-      document.getElementById('qsFeedback').innerHTML = '<span style="color:#e74c3c">â Try again!</span>';
+      document.getElementById('qsFeedback').innerHTML = '<span style="color:#e74c3c">&#10007; Try again!</span>';
       setTimeout(() => dot.classList.remove('wrong'), 500);
       input.value = '';
       input.focus();
